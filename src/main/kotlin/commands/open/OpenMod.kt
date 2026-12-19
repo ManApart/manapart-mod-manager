@@ -128,7 +128,11 @@ fun open(path: String, name: String, cli: Boolean) {
             val command = toolConfig.openInTerminalCommand?.replace("{pwd}", cleanPath) ?: "gnome-terminal"
             File(cleanPath).runCommand(command)
         } else {
-            Desktop.getDesktop().open(File(path))
+            ProcessBuilder("setsid", "--fork", "xdg-open", File(path).absolutePath)
+                .redirectInput(File("/dev/null"))
+                .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+                .redirectError(ProcessBuilder.Redirect.DISCARD)
+                .start()
         }
     } catch (e: Exception) {
         println("Unable to open $name on disk ($path)")
